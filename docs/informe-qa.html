@@ -622,4 +622,56 @@ h1 + p { font-size: 10.5pt; }
 - La cámara sigue leyendo QR con el lector cargado aparte.
 - Sin errores de JavaScript.</p>
 <p><strong>Regresión:</strong> pruebas de reglas (<code>npm test</code>), recorrido de pantallas, pruebas 1.4, 2.7 y 2.8, legales (71) y accesibilidad (104 revisiones). Todo correcto. En idiomas, las entradas nuevas de la pantalla de ingreso ya están en portugués (falsos positivos del revisor); en inglés solo quedan datos escritos por el equipo, como antes.</p>
-<p><strong>No verificado:</strong> la indexación real en Google, la verificación en Search Console (requiere la cuenta del Hub) y la compresión que aplica GitHub Pages.</p></body></html>
+<p><strong>No verificado:</strong> la indexación real en Google, la verificación en Search Console (requiere la cuenta del Hub) y la compresión que aplica GitHub Pages.</p>
+<h2>15. Versión 2.9.5: base de datos más resistente</h2>
+<p><strong>Carga escalonada</strong> (<code>carga-escalas.mjs</code>, base de demostración, servidor y PostgreSQL en el mismo equipo). Cada sesión lee sus datos y guarda un cambio seis veces seguidas, mientras recepción escanea a 40 personas en paralelo:</p>
+<table>
+<thead>
+<tr>
+<th>Sesiones</th>
+<th>Errores</th>
+<th>Conexiones a la base (máx.)</th>
+<th>Lectura p95</th>
+<th>Guardado p50 / p95</th>
+<th>Escaneo p95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>50</td>
+<td>0</td>
+<td>1</td>
+<td>404 ms</td>
+<td>438 ms / 1,1 s</td>
+<td>1,7 s</td>
+</tr>
+<tr>
+<td>100</td>
+<td>0</td>
+<td>1</td>
+<td>406 ms</td>
+<td>889 ms / 1,5 s</td>
+<td>1,4 s</td>
+</tr>
+<tr>
+<td>150</td>
+<td>0</td>
+<td>1</td>
+<td>477 ms</td>
+<td>1,3 s / 1,6 s</td>
+<td>1,5 s</td>
+</tr>
+<tr>
+<td>300</td>
+<td>0</td>
+<td>1</td>
+<td>712 ms</td>
+<td>2,6 s / 3,1 s</td>
+<td>4,3 s</td>
+</tr>
+</tbody>
+</table>
+<p>En una segunda corrida se vio un máximo de 2 conexiones con 150 sesiones (el pool permite 5). Los guardados van en fila, a unos 80 por segundo: la espera crece solo cuando todas las sesiones guardan a la vez, algo muy por encima de un día del Hub.</p>
+<p><strong>Base de datos</strong> (<code>base-de-datos.mjs</code>, 10 verificaciones, todas correctas): guardado normal; el servidor sigue encendido al reiniciar PostgreSQL y vuelve a guardar; con la base apagada responde 503 con mensaje claro sin esperar, no muestra cambios sin guardar y un ingreso no cuenta como intento fallido; al volver la base, memoria y base coinciden y el ingreso funciona. Con la versión 2.9.4, el servidor se detuvo al reiniciar PostgreSQL («terminating connection due to administrator command»).</p>
+<p><strong>Regresión:</strong> núcleo (<code>npm test</code>), sincronización (41), carga inicial (15), carga de 50 sesiones y seguridad: todo correcto. La prueba de seguridad requiere <code>ALLOWED_ORIGIN</code> con la dirección de GitHub Pages.</p>
+<p><strong>No verificado:</strong> el reinicio de PostgreSQL en Windows (las pruebas usan Linux), la pantalla de recepción guardando un escaneo sin conexión cuando la base no responde (se revisó el código, no en el navegador) y la carga a través de Tailscale.</p></body></html>

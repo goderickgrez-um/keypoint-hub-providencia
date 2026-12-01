@@ -6,7 +6,7 @@ Proyecto Capstone del equipo **keypoint**: Constanza Martinez, Maite Martinez, C
 
 ## Versión
 
-Versión actual: **2.9.4** (28 de noviembre de 2026). Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md), la historia completa del desarrollo en [docs/bitacora-desarrollo.pdf](docs/bitacora-desarrollo.pdf), el informe final en [docs/informe-final.pdf](docs/informe-final.pdf) y el manual en [docs/manual.pdf](docs/manual.pdf). La versión se cambia solo en `package.json`.
+Versión actual: **2.9.5** (30 de noviembre de 2026). Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md), la historia completa del desarrollo en [docs/bitacora-desarrollo.pdf](docs/bitacora-desarrollo.pdf), el informe final en [docs/informe-final.pdf](docs/informe-final.pdf) y el manual en [docs/manual.pdf](docs/manual.pdf). La versión se cambia solo en `package.json`.
 
 ## Dos formas de usarlo
 

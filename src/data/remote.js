@@ -29,7 +29,9 @@ async function http(path, opt = {}) {
   const j = r.headers.get('content-type')?.includes('json') ? await r.json() : null;
   const srv = +(/dur=([\d.]+)/.exec(r.headers.get('server-timing') || '')?.[1] ?? NaN);
   net.push({ path: path.split('?')[0], name: opt.rpc || '', total: performance.now() - t0, server: srv, at: Date.now() }); if (net.length > 40) net.shift();
-  if (!r.ok) { const e = new Error(j?.error || 'Algo salió mal. Intenta de nuevo.'); e.user = !!j?.error; if (r.status === 401) { token = null; store(null); } throw e; }
+  if (!r.ok) { const e = new Error(j?.error || 'Algo salió mal. Intenta de nuevo.'); e.user = !!j?.error; if (r.status === 401) { token = null; store(null); }
+    if (r.status === 503) e.offline = true; // la base de datos no responde: recepción guarda el escaneo y lo envía después
+    throw e; }
   return j ?? r;
 }
 

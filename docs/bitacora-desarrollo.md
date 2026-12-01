@@ -6,7 +6,7 @@ Keypoint Hub Providencia es el sistema web de registro de entradas y reservas de
 
 Esta bitácora reconstruye, a partir del historial de trabajo, del repositorio y de la bitácora de creación de Keybot, qué se pidió en cada etapa, qué se decidió, qué se entregó y qué problemas aparecieron. Las fechas exactas se conocen desde el 19 de noviembre de 2026 (historial de Git); las etapas anteriores se ubican por mes.
 
-**Estado al cierre de esta bitácora (versión 2.9.4, 30 de noviembre de 2026):**
+**Estado al cierre de esta bitácora (versión 2.9.5, 30 de noviembre de 2026):**
 
 | Indicador | Valor |
 |---|---|
@@ -15,7 +15,7 @@ Esta bitácora reconstruye, a partir del historial de trabajo, del repositorio y
 | Operaciones del servidor | 72, con permisos revisados en el servidor |
 | Idiomas | Español, inglés y portugués en la app de usuarios, incluidas ayudas, preguntas frecuentes y textos legales. Las pantallas del equipo están en español |
 | Puesta en marcha | App en GitHub Pages; servidor Node.js y PostgreSQL en el notebook Acer Nitro 5, publicado con Tailscale Funnel |
-| Pruebas automáticas | 16 programas de QA más las pruebas del núcleo |
+| Pruebas automáticas | 18 programas de QA más las pruebas del núcleo |
 | Documentos | Informe final, manual de uso con preguntas frecuentes, diez trípticos (cinco cargos, en blanco y negro y a color), preguntas frecuentes en tres idiomas, informe de QA, política de privacidad, términos y condiciones, auditoría de terceros, registro de versiones y esta bitácora |
 | Identidad | Keybot v3, mascota 3D de KeyPoint Systems, con poses por cargo y lámina de personaje |
 
@@ -74,6 +74,7 @@ Cada versión siguió el mismo ciclo:
 | Videos de stand y pitch | 28 nov. | — | Dos videos de 90 s con espacio para Keybot; Keybot en el pitch |
 | Posicionamiento en buscadores | 28 nov. | 2.9.4 | Contenido para buscadores, mapa del sitio, carga inicial más liviana |
 | Poses por cargo y documentación final | 30 nov. | 2.9.4 | Informe final, manual con preguntas frecuentes, trípticos B/N y color, esta bitácora |
+| Base de datos más resistente | 30 nov. | 2.9.5 | Pool de conexiones con tiempos máximos, sin caídas al reiniciar PostgreSQL |
 
 ## 5. Detalle por etapa
 
@@ -305,6 +306,24 @@ Kit con grabaciones reales de la app en modo demostración (cinco tomas de telé
 
 Informe final del proyecto, manual de uso con preguntas frecuentes, esta bitácora y diez trípticos: cinco cargos en una versión para impresora láser en blanco y negro y otra a color con los colores de KeyPoint Systems y Keybot. Todos en Word y PDF, generados desde el repositorio (`tools/docs/docx/`).
 
+### 5.24 Base de datos más resistente (versión 2.9.5, 30 de noviembre)
+
+**Pregunta.** Si el sistema tenía un pool de conexiones que se liberaran al terminar cada pedido, para no saturar la base con más de 50 usuarios en paralelo.
+
+**Lo que había (revisado en el código).** Sí: el pool de `pg`, con hasta 5 conexiones que se toman para cada guardado y se devuelven al terminar. Además, las lecturas salen de la memoria del servidor y los guardados van en fila, uno por transacción, para que dos personas no tomen el mismo horario. En la práctica se usa una sola conexión.
+
+**Prueba de carga (medida).** Con 50, 100, 150 y 300 sesiones que leían y guardaban a la vez, más escaneos de recepción en paralelo: 0 errores y una o dos conexiones abiertas en PostgreSQL (el pool permite 5). El límite está en la fila de guardados (unos 80 por segundo), muy por encima de un día del Hub.
+
+**Problemas encontrados.**
+
+| Problema | Consecuencia | Solución |
+|---|---|---|
+| El pool no tenía manejador de errores | Si PostgreSQL se reiniciaba con el servidor encendido, Node se detenía (comprobado con la 2.9.4) | `pool.on('error')`: la conexión rota se descarta y el siguiente guardado abre otra |
+| Sin tiempo máximo de conexión ni de consulta | Con la base caída, los pedidos podían quedarse esperando y trabar la fila de guardados | 10 s para conectar y 15 s por consulta, configurables; respuesta 503 con mensaje claro |
+| La memoria se confirmaba antes de guardar en la base | Si el guardado fallaba, el servidor mostraba un cambio que no estaba en la base y desaparecía al reiniciar | Se guarda primero en la base; si falla, la memoria vuelve atrás |
+
+**Resultado.** Prueba nueva `base-de-datos.mjs`: 10 de 10 (reinicio y apagado de PostgreSQL con el servidor encendido). Recepción guarda el escaneo como sin conexión si la base no responde.
+
 ## 6. Keybot, la mascota de KeyPoint Systems
 
 Keybot es el robot mascota de KeyPoint Systems y la cara visible de Keypoint Hub Providencia. Se creó para explicar la app de forma cercana en videos, stands, presentaciones y material impreso, sin depender de texto largo. Empezó como «K-Point Assistant» y hoy se llama Keybot.
@@ -396,6 +415,7 @@ La base de datos pasó por varias versiones sin perder datos: al iniciar, el ser
 - **Accesibilidad:** axe-core sin infracciones en 104 revisiones (pantallas en tema claro y oscuro).
 - **Versiones 2.6.0 a 2.9.0:** detalle por versión en `docs/informe-qa.pdf`.
 - **Versiones 2.9.1 a 2.9.4:** sincronización (41 verificaciones), carga inicial con el servidor (15), carga con red lenta simulada (13) y buscadores (12), más la repetición de las anteriores. Todas correctas.
+- **Versión 2.9.5:** reinicio y apagado de PostgreSQL con el servidor encendido (10 verificaciones) y carga de 50 a 300 sesiones simultáneas, sin errores.
 - **Pendiente de verificación en terreno:** la instalación de cada versión en el Acer la hace Roderick; las pruebas con personas usuarias del Hub siguen pendientes. El render con un clic de Keybot no se ha probado en el notebook donde se renderizará (Windows, Radeon RX 560X) y Keybot aún no se ha visto en una impresión real.
 
 ## 9. Pendientes y recomendaciones
@@ -434,3 +454,4 @@ La base de datos pasó por varias versiones sin perder datos: al iniciar, el ser
 | Diagnóstico de la lentitud | 2.9.2 |
 | Carga rápida | 2.9.3 |
 | Posicionamiento en buscadores y documentación final | 2.9.4 |
+| Base de datos más resistente | 2.9.5 |

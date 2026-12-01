@@ -308,3 +308,23 @@ El lector de QR (jsQR) ya no se descarga al entrar: se carga al abrir la cámara
 **Regresión:** pruebas de reglas (`npm test`), recorrido de pantallas, pruebas 1.4, 2.7 y 2.8, legales (71) y accesibilidad (104 revisiones). Todo correcto. En idiomas, las entradas nuevas de la pantalla de ingreso ya están en portugués (falsos positivos del revisor); en inglés solo quedan datos escritos por el equipo, como antes.
 
 **No verificado:** la indexación real en Google, la verificación en Search Console (requiere la cuenta del Hub) y la compresión que aplica GitHub Pages.
+
+## 15. Versión 2.9.5: base de datos más resistente
+
+**Carga escalonada** (`carga-escalas.mjs`, base de demostración, servidor y PostgreSQL en el mismo equipo). Cada sesión lee sus datos y guarda un cambio seis veces seguidas, mientras recepción escanea a 40 personas en paralelo:
+
+| Sesiones | Errores | Conexiones a la base (máx.) | Lectura p95 | Guardado p50 / p95 | Escaneo p95 |
+|---|---|---|---|---|---|
+| 50 | 0 | 1 | 404 ms | 438 ms / 1,1 s | 1,7 s |
+| 100 | 0 | 1 | 406 ms | 889 ms / 1,5 s | 1,4 s |
+| 150 | 0 | 1 | 477 ms | 1,3 s / 1,6 s | 1,5 s |
+| 300 | 0 | 1 | 712 ms | 2,6 s / 3,1 s | 4,3 s |
+
+En una segunda corrida se vio un máximo de 2 conexiones con 150 sesiones (el pool permite 5). Los guardados van en fila, a unos 80 por segundo: la espera crece solo cuando todas las sesiones guardan a la vez, algo muy por encima de un día del Hub.
+
+**Base de datos** (`base-de-datos.mjs`, 10 verificaciones, todas correctas): guardado normal; el servidor sigue encendido al reiniciar PostgreSQL y vuelve a guardar; con la base apagada responde 503 con mensaje claro sin esperar, no muestra cambios sin guardar y un ingreso no cuenta como intento fallido; al volver la base, memoria y base coinciden y el ingreso funciona. Con la versión 2.9.4, el servidor se detuvo al reiniciar PostgreSQL («terminating connection due to administrator command»).
+
+**Regresión:** núcleo (`npm test`), sincronización (41), carga inicial (15), carga de 50 sesiones y seguridad: todo correcto. La prueba de seguridad requiere `ALLOWED_ORIGIN` con la dirección de GitHub Pages.
+
+**No verificado:** el reinicio de PostgreSQL en Windows (las pruebas usan Linux), la pantalla de recepción guardando un escaneo sin conexión cuando la base no responde (se revisó el código, no en el navegador) y la carga a través de Tailscale.
+

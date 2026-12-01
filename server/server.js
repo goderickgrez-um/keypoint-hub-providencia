@@ -22,7 +22,8 @@ if (!process.env.SESSION_SECRET) console.warn('Aviso: SESSION_SECRET no está de
 mkdirSync(UPLOADS, { recursive: true });
 
 // ---- Datos en memoria, respaldados por PostgreSQL
-await createSchema();
+try { await createSchema(); }
+catch (e) { console.error(`\nNo se pudo conectar con PostgreSQL (${e.code || e.message}).\nRevisa que PostgreSQL esté iniciado y que DATABASE_URL en .env sea correcta.\n`); process.exit(1); }
 if (await isEmpty()) console.warn('La base está vacía. Ejecuta: npm run db:init -- --demo   (o --clean)');
 let db; try { db = new Store(await loadAll()); } catch (e) { console.error('\n' + e.message + '\n'); process.exit(1); }
 // Migración: versiones anteriores guardaban un solo encargado por espacio en spaces.manager_id.
@@ -35,8 +36,9 @@ let queue = Promise.resolve(), VERSION = 0;
 const serial = fn => (queue = queue.then(fn, fn));
 async function commit(fn) {
   return serial(async () => {
-    try { const r = await fn(), log = db.take(); await persist(log); if (log.length) VERSION++; return r; }
-    catch (e) { db.rollback(); throw e; }
+    // Se guarda en la base antes de confirmar en memoria: si la base falla, la memoria vuelve atrás y ambas quedan iguales.
+    try { const r = await fn(); if (db.log.length) { await persist(db.log); db.take(); VERSION++; } return r; }
+    catch (e) { db.rollback(); if (e.db) console.error('[base] ' + (e.cause?.code || e.cause?.message || e.message)); throw e; }
   });
 }
 
@@ -264,7 +266,7 @@ async function api(req, res, path) {
       json(res, 200, out);
       if (db.where('outbox', o => !o.sent_at).length) sendMail().catch(() => {}); // códigos y avisos salen de inmediato
       return;
-    } catch (e) { if (!e.user) console.error(name, e); else if (auth) failed(ip, who); return json(res, e.user ? 400 : 500, { error: e.user ? e.message : 'Algo salió mal. Intenta de nuevo.' }); }
+    } catch (e) { if (!e.user) console.error(name, e); else if (auth && !e.db) failed(ip, who); return json(res, e.db ? 503 : e.user ? 400 : 500, { error: e.user ? e.message : 'Algo salió mal. Intenta de nuevo.' }); }
   }
   if (path === '/api/files' && req.method === 'POST') {
     if (!uid) return json(res, 401, { error: 'Inicia sesión para continuar' });

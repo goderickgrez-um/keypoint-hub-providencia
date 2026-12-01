@@ -18,6 +18,18 @@ Se sigue el versionado semántico (`MAYOR.MENOR.PARCHE`):
 | «v1.3» | 2.4.0 |
 | «v1.4» | 2.5.0 |
 
+## [2.9.5] · 30 de noviembre de 2026
+### Base de datos más resistente
+- **El servidor ya no se detiene si PostgreSQL se reinicia o se corta la conexión.** Antes, una conexión en reposo que se cortaba detenía Node y había que volver a abrir `iniciar-hub.bat`. Ahora se anota en la ventana (`[base] Se perdió una conexión…`), la conexión rota se descarta y el siguiente guardado abre otra.
+- **Si la base no responde, el pedido falla en segundos con un mensaje claro** («No se pudo guardar porque la base de datos no responde…», en los tres idiomas) y código 503, en vez de quedarse esperando. Tiempos configurables: `DB_CONNECT_TIMEOUT_MS` (10 s) y `DB_STATEMENT_TIMEOUT_MS` (15 s).
+- **Corregido:** si un guardado fallaba en la base, la memoria del servidor quedaba con el cambio (por ejemplo, una reserva que después de reiniciar desaparecía). Ahora se guarda en la base antes de confirmar en memoria; si falla, la memoria vuelve atrás y ambas quedan iguales.
+- Un ingreso que falla porque la base no responde ya no cuenta como intento fallido de contraseña.
+- **Recepción:** si la base no responde, el escaneo se guarda en el equipo como sin conexión y se envía después.
+- Mensaje claro al iniciar si PostgreSQL no está encendido o `DATABASE_URL` es incorrecta.
+### Pruebas
+- `tools/qa/base-de-datos.mjs` (10 verificaciones): reinicio y apagado de PostgreSQL con el servidor encendido. La versión 2.9.4 se detenía al reiniciar PostgreSQL; la 2.9.5 pasa las 10.
+- `tools/qa/carga-escalas.mjs`: 50, 100, 150 y 300 sesiones que leen y guardan a la vez. 0 errores y como máximo dos conexiones a la base (de las 5 del pool).
+
 ## [2.9.4] · 28 de noviembre de 2026
 ### Posicionamiento en buscadores (SEO)
 - **Metadatos:** título y descripción pensados para búsquedas («Hub Providencia», reservas, cowork, salas, sala gaming, impresión 3D, corte láser); dirección canónica; idioma `es-CL`; tarjetas para compartir en WhatsApp, Facebook, LinkedIn y X con imagen de 1200 × 630 (`assets/og.jpg`, hecha con la lámina de Keybot).

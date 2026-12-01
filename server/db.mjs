@@ -17,7 +17,17 @@ pg.types.setTypeParser(1082, v => v);                          // date → 'AAAA
 pg.types.setTypeParser(1184, v => new Date(v).toISOString());  // timestamptz → ISO
 pg.types.setTypeParser(1700, v => parseFloat(v));              // numeric → número
 
-export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL || 'postgres://hub:hub@localhost:5432/hub', max: 5 });
+// Conjunto de conexiones (pool): cada guardado toma una conexión y la devuelve al terminar. Las lecturas salen de la memoria.
+// connectionTimeoutMillis: si la base no responde, el pedido falla con un mensaje claro en vez de esperar sin fin.
+// statement_timeout: una consulta trabada no puede detener la fila de guardados.
+export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL || 'postgres://hub:hub@localhost:5432/hub', max: 5,
+  connectionTimeoutMillis: +process.env.DB_CONNECT_TIMEOUT_MS || 10000, idleTimeoutMillis: 30000, keepAlive: true,
+  statement_timeout: +process.env.DB_STATEMENT_TIMEOUT_MS || 15000, query_timeout: (+process.env.DB_STATEMENT_TIMEOUT_MS || 15000) + 5000 });
+// Si PostgreSQL se reinicia o se corta la red, las conexiones en reposo avisan con un error. Sin este manejador Node se detendría;
+// con él, la conexión rota se descarta y el próximo guardado abre otra.
+pool.on('error', e => console.error(`[base] Se perdió una conexión con PostgreSQL (${e.code || e.message}). Se abrirá otra en el próximo guardado.`));
+/** Error de la base de datos (no del pedido): el servidor responde 503 y no cuenta como intento fallido de ingreso. */
+export class DbError extends Error { constructor(cause) { super('No se pudo guardar porque la base de datos no responde. Intenta de nuevo en unos segundos.'); this.user = true; this.db = true; this.cause = cause; } }
 const ORDER = Object.keys(TABLES);
 const typeOf = (t, c) => COLS[t].find(x => x.name === c)?.type;
 
@@ -66,7 +76,9 @@ export async function isEmpty() { return (await pool.query('select count(*)::int
 /** Aplica el registro de cambios del almacén en una sola transacción. */
 export async function persist(log) {
   if (!log.length) return;
-  const c = await pool.connect();
+  let c;
+  try { c = await pool.connect(); } catch (e) { throw new DbError(e); }
+  let broken = null;
   try {
     await c.query('begin');
     for (const x of log) {
@@ -78,7 +90,12 @@ export async function persist(log) {
       else await c.query(`delete from ${x.t} where ${pk}=$1`, [x.id]);
     }
     await c.query('commit');
-  } catch (e) { await c.query('rollback'); throw e; } finally { c.release(); }
+  } catch (e) {
+    try { await c.query('rollback'); } catch { broken = e; } // la conexión se cortó: se descarta en vez de volver al pool
+    // Errores de conexión o de tiempo: la base no está disponible. Otros errores (por ejemplo, una restricción) se informan tal cual.
+    if (broken || /^(08|57P0|53)/.test(e.code || '') || /timeout|terminat|ECONN|Connection/i.test(e.message)) { broken = broken || e; throw new DbError(e); }
+    throw e;
+  } finally { c.release(broken || undefined); }
 }
 
 /** Inserta un conjunto completo de tablas (datos de ejemplo o base limpia). */
