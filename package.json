@@ -1,6 +1,6 @@
 {
   "name": "keypoint-hub-providencia",
-  "version": "2.9.3",
+  "version": "2.9.4",
   "private": true,
   "type": "module",
   "description": "Sistema de registro y reservas del Hub Providencia (equipo keypoint)",
@@ -11,7 +11,8 @@
     "build": "node tools/bundle.mjs",
     "db:init": "node server/init-db.mjs",
     "docs:faq": "node tools/docs/faq.mjs",
-    "docs:legal": "node tools/docs/legales.mjs"
+    "docs:legal": "node tools/docs/legales.mjs",
+    "docs:word": "node tools/docs/docx/build.mjs && node tools/docs/docx/tripticos.mjs"
   },
   "dependencies": {
     "nodemailer": "^10.6.1",

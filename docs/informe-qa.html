@@ -564,4 +564,62 @@ h1 + p { font-size: 10.5pt; }
 - Al recargar con sesión aparece «Cargando tus datos…» en 0,1 s.
 - Sin errores de JavaScript.</p>
 <p><strong>Regresión:</strong> sincronización (41), sesiones (17), API (8), app contra el servidor sin bloqueos de CSP, cuentas (30), seguridad, carga (p95 de 48 ms), pruebas 1.3, 1.4, 2.7 y 2.8, recorrido de pantallas, legales (71) y accesibilidad (104 revisiones). Todo correcto.</p>
-<p><strong>No verificado:</strong> los tiempos sobre Tailscale real y la primera visita desde GitHub Pages, que comprime y guarda en caché la app (el servidor de prueba no lo hace).</p></body></html>
+<p><strong>No verificado:</strong> los tiempos sobre Tailscale real y la primera visita desde GitHub Pages, que comprime y guarda en caché la app (el servidor de prueba no lo hace).</p>
+<h2>14. Versión 2.9.4: posicionamiento en buscadores</h2>
+<p><strong>Lighthouse</strong> (móvil, configuración de producción con el servidor apagado, para medir solo la página):</p>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>2.9.3</th>
+<th>2.9.4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rendimiento</td>
+<td>68</td>
+<td>82</td>
+</tr>
+<tr>
+<td>Primer contenido visible (FCP)</td>
+<td>4,5 s</td>
+<td>1,1 s</td>
+</tr>
+<tr>
+<td>Contenido principal visible (LCP)</td>
+<td>5,7 s</td>
+<td>5,1 s</td>
+</tr>
+<tr>
+<td>Peso de la página</td>
+<td>754 KB</td>
+<td>633 KB</td>
+</tr>
+<tr>
+<td>SEO</td>
+<td>—</td>
+<td>100</td>
+</tr>
+<tr>
+<td>Accesibilidad</td>
+<td>—</td>
+<td>100</td>
+</tr>
+<tr>
+<td>Buenas prácticas</td>
+<td>—</td>
+<td>96</td>
+</tr>
+</tbody>
+</table>
+<p>El lector de QR (jsQR) ya no se descarga al entrar: se carga al abrir la cámara.</p>
+<p><strong>Página para buscadores</strong> (<code>seo.cjs</code>, 12 verificaciones):
+- Título, descripción, dirección canónica, Open Graph, Twitter y datos estructurados (aplicación, organización y lugar) válidos.
+- El contenido de la página se lee sin JavaScript: título, qué se puede hacer en el Hub y enlaces a crear cuenta e ingresar.
+- <code>sitemap.xml</code> y <code>robots.txt</code> publicados; la app de recepción no se indexa.
+- Con el servidor apagado se mantiene el contenido y aparece un aviso con botón para reintentar.
+- La cámara sigue leyendo QR con el lector cargado aparte.
+- Sin errores de JavaScript.</p>
+<p><strong>Regresión:</strong> pruebas de reglas (<code>npm test</code>), recorrido de pantallas, pruebas 1.4, 2.7 y 2.8, legales (71) y accesibilidad (104 revisiones). Todo correcto. En idiomas, las entradas nuevas de la pantalla de ingreso ya están en portugués (falsos positivos del revisor); en inglés solo quedan datos escritos por el equipo, como antes.</p>
+<p><strong>No verificado:</strong> la indexación real en Google, la verificación en Search Console (requiere la cuenta del Hub) y la compresión que aplica GitHub Pages.</p></body></html>

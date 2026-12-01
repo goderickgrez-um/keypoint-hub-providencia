@@ -370,6 +370,12 @@ const L = [
   ['Conectando con el Hub…', 'Connecting to the Hub…', 'Conectando ao Hub…'],
   ['Guardando…', 'Saving…', 'Salvando…'],
   ['No se pudo descargar el diploma', 'Could not download the diploma', 'Não foi possível baixar o diploma'],
+  // 2.9.4 · ingreso (qué ofrece el Hub)
+  ['Qué puedes hacer en el Hub Providencia', 'What you can do at Hub Providencia', 'O que você pode fazer no Hub Providencia'],
+  ['Trabajar en el cowork libre del piso 1, sin reserva.', 'Work in the free cowork on floor 1, no booking needed.', 'Trabalhar no cowork livre do 1º andar, sem reserva.'],
+  ['Reservar salas de reuniones y computadores de la sala gaming por hora.', 'Book meeting rooms and gaming room computers by the hour.', 'Reservar salas de reunião e computadores da sala gamer por hora.'],
+  ['Usar los laboratorios de impresión 3D, corte láser y textil, con certificación.', 'Use the 3D printing, laser cutting and textile labs, after certification.', 'Usar os laboratórios de impressão 3D, corte a laser e têxtil, com certificação.'],
+  ['Participar en charlas, certificaciones y ferias de emprendimiento.', 'Join talks, certifications and entrepreneurship fairs.', 'Participar de palestras, certificações e feiras de empreendedorismo.'],
 ];
 export const EN = Object.fromEntries(L.map(([es, en]) => [es, en]));
 export const PT = Object.fromEntries(L.map(([es, , pt]) => [es, pt]));

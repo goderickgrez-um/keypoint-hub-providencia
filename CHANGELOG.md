@@ -18,6 +18,23 @@ Se sigue el versionado semántico (`MAYOR.MENOR.PARCHE`):
 | «v1.3» | 2.4.0 |
 | «v1.4» | 2.5.0 |
 
+## [2.9.4] · 28 de noviembre de 2026
+### Posicionamiento en buscadores (SEO)
+- **Metadatos:** título y descripción pensados para búsquedas («Hub Providencia», reservas, cowork, salas, sala gaming, impresión 3D, corte láser); dirección canónica; idioma `es-CL`; tarjetas para compartir en WhatsApp, Facebook, LinkedIn y X con imagen de 1200 × 630 (`assets/og.jpg`, hecha con la lámina de Keybot).
+- **Datos estructurados (JSON-LD):** la app (WebApplication), KeyPoint Systems (Organization, con el eslogan) y el Hub Providencia (Place, en Providencia, Región Metropolitana).
+- **Contenido que los buscadores leen sin JavaScript:** `index.html` trae un título, qué ofrece el Hub y cómo registrarse. La app lo reemplaza al cargar, y la página muestra texto desde el primer instante.
+- **Si el servidor está apagado**, la página sigue mostrando qué es el Hub (con el aviso arriba) en vez de solo «El sistema no está disponible». Así un buscador que pase en ese momento no indexa una página de error.
+- **Ingreso:** tarjeta «Qué puedes hacer en el Hub Providencia» en los tres idiomas.
+- `sitemap.xml` y `robots.txt`; `recepcion.html` queda fuera del índice (`noindex`). Datos editables en `seo.config.json` (dirección, título, descripción y códigos de verificación de Google Search Console y Bing).
+### Rendimiento
+- El lector de QR con cámara (jsQR, 130 KB) se carga solo al abrir la cámara: la carga inicial baja de 152 KB a 21 KB en `vendor.js`.
+- Conexión anticipada (`preconnect`) al servidor de Tailscale.
+- Lighthouse, con el servidor apagado: rendimiento 68 → 82; primer contenido visible 4,5 s → 1,1 s; SEO, accesibilidad 100.
+### Documentación final (30 de noviembre de 2026)
+- **Informe final** (`docs/informe-final`), **manual de uso con preguntas frecuentes** (`docs/manual`) y **bitácora** actualizada con la creación de Keybot, en Word y PDF.
+- **Trípticos por cargo** en dos versiones, en Word y PDF: `-bn` para impresora láser monocromo y `-color` con los colores de KeyPoint Systems y Keybot en la portada.
+- Se generan con `npm run docs:word` (`tools/docs/docx/`), que reemplaza a `manual.py` y `tripticos.py`. Imágenes de Keybot en `docs/img/keybot/` y logos para impresión en `docs/img/marca/`.
+
 ## [2.9.3] · 26 de noviembre de 2026
 ### Rendimiento (modo con servidor)
 - **Imágenes fuera de los datos.** Las fotos de perfil, los banners, las imágenes de los anuncios y los diplomas iban dentro de los datos, y cada ingreso los bajaba por Tailscale (hasta varios MB). Ahora los datos llevan una dirección `/api/blob/<firma>` y el navegador baja cada imagen aparte, una sola vez, y la guarda en su caché. La firma es un HMAC del contenido con una clave del servidor: no se puede adivinar, y solo la conoce quien ya podía ver esa fila. Con tres eventos con imagen y tres fotos de ejemplo, la pantalla de ingreso pasó de 131 KB a 5 KB; la vista de una usuaria, de 167 KB a 13 KB, y la del equipo, de 228 KB a 74 KB.

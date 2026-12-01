@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /recepcion.html
+Sitemap: https://goderickgrez-um.github.io/keypoint-hub-providencia/sitemap.xml

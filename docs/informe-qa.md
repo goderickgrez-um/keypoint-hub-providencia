@@ -280,3 +280,31 @@ En el Hub real la diferencia crece con cada banner y cada foto: antes todos viaj
 **Regresión:** sincronización (41), sesiones (17), API (8), app contra el servidor sin bloqueos de CSP, cuentas (30), seguridad, carga (p95 de 48 ms), pruebas 1.3, 1.4, 2.7 y 2.8, recorrido de pantallas, legales (71) y accesibilidad (104 revisiones). Todo correcto.
 
 **No verificado:** los tiempos sobre Tailscale real y la primera visita desde GitHub Pages, que comprime y guarda en caché la app (el servidor de prueba no lo hace).
+
+## 14. Versión 2.9.4: posicionamiento en buscadores
+
+**Lighthouse** (móvil, configuración de producción con el servidor apagado, para medir solo la página):
+
+| Métrica | 2.9.3 | 2.9.4 |
+|---|---|---|
+| Rendimiento | 68 | 82 |
+| Primer contenido visible (FCP) | 4,5 s | 1,1 s |
+| Contenido principal visible (LCP) | 5,7 s | 5,1 s |
+| Peso de la página | 754 KB | 633 KB |
+| SEO | — | 100 |
+| Accesibilidad | — | 100 |
+| Buenas prácticas | — | 96 |
+
+El lector de QR (jsQR) ya no se descarga al entrar: se carga al abrir la cámara.
+
+**Página para buscadores** (`seo.cjs`, 12 verificaciones):
+- Título, descripción, dirección canónica, Open Graph, Twitter y datos estructurados (aplicación, organización y lugar) válidos.
+- El contenido de la página se lee sin JavaScript: título, qué se puede hacer en el Hub y enlaces a crear cuenta e ingresar.
+- `sitemap.xml` y `robots.txt` publicados; la app de recepción no se indexa.
+- Con el servidor apagado se mantiene el contenido y aparece un aviso con botón para reintentar.
+- La cámara sigue leyendo QR con el lector cargado aparte.
+- Sin errores de JavaScript.
+
+**Regresión:** pruebas de reglas (`npm test`), recorrido de pantallas, pruebas 1.4, 2.7 y 2.8, legales (71) y accesibilidad (104 revisiones). Todo correcto. En idiomas, las entradas nuevas de la pantalla de ingreso ya están en portugués (falsos positivos del revisor); en inglés solo quedan datos escritos por el equipo, como antes.
+
+**No verificado:** la indexación real en Google, la verificación en Search Console (requiere la cuenta del Hub) y la compresión que aplica GitHub Pages.

@@ -6,9 +6,15 @@ CONTENIDO DEL ARCHIVO
   dist/keypoint-hub-demo.html  Demo en un solo archivo: doble clic y funciona, sin internet.
   web/                         Sitio listo para GitHub Pages (demo en línea).
   server/, src/, database/     Sistema real con servidor y base de datos PostgreSQL.
-  docs/informe-capstone.pdf    Informe ampliado.
-  docs/manual.pdf              Manual de uso.
-  docs/tripticos/              Un tríptico por cargo (imprimir a doble cara, carta horizontal).
+  docs/informe-final.pdf/.docx       Informe final del proyecto.
+  docs/manual.pdf/.docx              Manual de uso con preguntas frecuentes.
+  docs/bitacora-desarrollo.pdf/.docx Bitácora de desarrollo (incluye Keybot).
+  docs/informe-capstone.pdf          Segunda entrega del informe (17 de noviembre).
+  docs/tripticos/                    Un tríptico por cargo, en Word y PDF:
+                                     *-bn para impresora láser en blanco y negro,
+                                     *-color con los colores de KeyPoint Systems.
+                                     Imprimir a doble cara, carta horizontal,
+                                     volteando por el borde corto, al 100 %.
 
 CUENTAS DE LA DEMO (contraseña: demo1234)
   Usuario ........... camila.rojas@ejemplo.cl   (o RUT 12.345.678-5)
@@ -106,6 +112,16 @@ CUENTAS DE LA DEMO (contraseña: demo1234)
     pública de la app en Reglas (o PUBLIC_APP_URL en .env). Para el
     botón "Cancelar suscripción" de Gmail y Outlook, poner además
     PUBLIC_API_URL con la dirección de Tailscale Funnel.
+  Buscadores (Google): los textos para buscadores están en
+    seo.config.json. Para que Google indexe la página:
+    1) Entra a https://search.google.com/search-console, agrega
+       la propiedad "Prefijo de URL" con la dirección de la app
+       (https://goderickgrez-um.github.io/keypoint-hub-providencia/).
+    2) Elige "Etiqueta HTML", copia solo el código de content="..."
+       y pégalo en google_site_verification de seo.config.json.
+       Ejecuta npm run build, sube los cambios y pulsa Verificar.
+    3) En Sitemaps, envía: sitemap.xml
+    4) En Inspección de URLs, pide la indexación de la página.
   Si la app se siente lenta: Reglas › Conexión con el servidor ›
     Medir la conexión. Dice si la demora está en la red (Tailscale,
     internet) o en el computador del servidor. La ventana del
@@ -130,6 +146,8 @@ CUENTAS DE LA DEMO (contraseña: demo1234)
   npm test          pruebas de las reglas de negocio
   npm run build     regenera web/ y dist/ después de cambiar src/
   npm run db:build  regenera database/schema.sql y seed.sql
+  npm run docs:word regenera informe, manual, bitácora y trípticos en
+                    Word y PDF (requiere LibreOffice y: npm i --no-save docx sharp)
   El modelo de datos está en src/core/schema.js (de ahí sale el SQL).
   Las reglas están en src/core/services.js y se usan igual en la demo
   y en el servidor.

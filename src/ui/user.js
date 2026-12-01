@@ -24,6 +24,8 @@ const notice = (text, tone = 'tone') => `<div class="card ${tone} sm">${text}</d
 const demoCode = () => (S.demoCode ? notice(`<span class="demo">DEMO</span> ${t('En el sistema real este código llega por correo. Tu código es')} <b>${S.demoCode}</b>`, 'warn') : '');
 
 // ============================================================ Ingreso y registro
+/** Qué ofrece el Hub (también ayuda a que los buscadores entiendan la página de ingreso). */
+const HUB_WHAT = ['Trabajar en el cowork libre del piso 1, sin reserva.', 'Reservar salas de reuniones y computadores de la sala gaming por hora.', 'Usar los laboratorios de impresión 3D, corte láser y textil, con certificación.', 'Participar en charlas, certificaciones y ferias de emprendimiento.'];
 screens['u-login'] = { open: true, render() {
   const code = S.loginMode === 'code', gid = cfg('google_client_id');
   return `<div class="login stack">
@@ -37,6 +39,7 @@ screens['u-login'] = { open: true, render() {
       ${gid ? (S.gsi ? `<div id="gsi" class="c"></div>` : `${btn('Continuar con Google', 'gsi-load', { cls: 'block plain' })}<p class="sm mu c" style="margin:0">${t('Al elegirlo se carga el servicio de Google, que usa sus propias cookies.')}</p>`) : ''}
       <div class="row between w"><button class="btn s plain" data-a="login-mode">${t(code ? 'Entrar con contraseña' : 'Entrar con un código')}</button>${btn('Crear cuenta', 'go', { v: 'u-reg', cls: 's sec' })}</div>
     </div>
+    <section class="card stack"><h2 style="margin:0;font-size:1.05rem">${t('Qué puedes hacer en el Hub Providencia')}</h2><ul class="sm" style="margin:0;padding-left:1.2em;display:grid;gap:4px">${HUB_WHAT.map(x => `<li>${t(x)}</li>`).join('')}</ul></section>
     ${App.mode === 'demo' ? `<div class="card stack"><div class="row between"><h3>${t('Cuentas de demostración')}</h3><span class="demo">DEMO</span></div><p class="sm mu">${t('Datos de ejemplo guardados en este navegador. Contraseña de todas las cuentas:')} <b>${DEMO_PASSWORD}</b></p>
       <div class="chips">${DEMO_ACCOUNTS.map(a => `<button class="chip" data-a="demo-login" data-v="${a.ident}">${t(a.label)}</button>`).join('')}</div>
       <button class="btn s plain" data-a="demo-reset">${t('Restablecer datos de ejemplo')}</button></div>` : ''}

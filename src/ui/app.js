@@ -152,11 +152,16 @@ window.addEventListener('online', () => { App.data.tick(); flushQueue(); });
   App.mode = api != null && location.protocol !== 'file:' ? 'remote' : 'demo';
   App.data = App.mode === 'remote' ? remote : local;
   // Mientras llegan los datos del servidor se ve el logo y qué se está haciendo, nunca una pantalla en blanco.
+  const landing = document.getElementById('app').innerHTML; // contenido de index.html (para buscadores y por si el servidor no responde)
+  if (App.mode === 'demo' && getLang() !== 'es') document.getElementById('app').innerHTML = ''; // el texto inicial está en español
   if (App.mode === 'remote') { App.t = t; let tk = null; try { tk = localStorage.getItem('hub-token') || sessionStorage.getItem('hub-token'); } catch { /* bloqueado */ }
     document.getElementById('app').innerHTML = `<main class="wrap"><div class="login stack c boot" style="align-items:center" role="status"><img class="logo" src="${logoSrc()}" alt=""><p class="mu"><span class="spin" aria-hidden="true"></span> ${t(tk ? 'Cargando tus datos…' : 'Conectando con el Hub…')}</p></div></main>`; }
   try { await App.data.init(render); }
   catch (e) { console.error(e);
-    if (App.mode === 'remote') { document.getElementById('app').innerHTML = `<main class="wrap"><div class="login stack c" style="align-items:center"><img class="logo" src="${logoSrc()}" alt=""><h1>${t('El sistema no está disponible')}</h1><p class="mu">${t('No pudimos conectar con el servidor del Hub. Revisa tu conexión a internet o intenta de nuevo en unos minutos.')}</p><button class="btn" data-a="reload">${t('Reintentar')}</button><p class="sm mu">${esc(api)}</p></div></main>`; return; } }
+    if (App.mode === 'remote') { const el = document.getElementById('app'), err = `<div class="card stack c" role="alert" style="align-items:center"><h2 style="margin:0">${t('El sistema no está disponible')}</h2><p class="mu">${t('No pudimos conectar con el servidor del Hub. Revisa tu conexión a internet o intenta de nuevo en unos minutos.')}</p><button class="btn" data-a="reload">${t('Reintentar')}</button><p class="sm mu">${esc(api)}</p></div>`;
+      // Sin servidor se sigue viendo qué es el Hub (lo que también leen los buscadores), con el aviso arriba.
+      if (landing.includes('<h1')) { el.innerHTML = landing.replace(/<p><a class="btn block"[\s\S]*?<\/p><p class="c">[\s\S]*?<\/p>/, ''); el.querySelector('.login').insertAdjacentHTML('afterbegin', err); }
+      else el.innerHTML = `<main class="wrap"><div class="login stack c" style="align-items:center"><img class="logo" src="${logoSrc()}" alt="">${err}</div></main>`; return; } }
   if (me()) { setLang(me().lang || getLang()); S.staff = location.hash.startsWith('#a-') && myRoles().length > 0; }
   applyTheme(); render();
   setInterval(async () => { if (S.modal || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || ed()) return; await App.data.tick(); render(); }, 30000);

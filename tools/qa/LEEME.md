@@ -23,6 +23,7 @@ Scripts usados para el informe de QA (`docs/informe-qa.pdf`). Requieren Node 20+
 | `sincronizacion.mjs` | Sincronización por cambios: después de cada acción, los datos armados con los cambios son idénticos a una carga completa (administración, recepción, usuaria y analista); mide los KB de cada respuesta | servidor en `localhost:8080` con base de demostración recién creada |
 | `carga-inicial.mjs` | Imágenes por `/api/blob` (idénticas, en caché, 404 si no existen), sin fotos de otras personas, ingreso liviano + historial = vista completa, tamaños | servidor en `localhost:8080`, base de demostración |
 | `carga-rapida.cjs` | En el navegador con red lenta (`LAT`, por defecto 400 ms): ingreso al instante con la vista guardada, «Cargando tus datos…», historial después, barra de trabajo, respuesta inmediata | servidor + app en `HUB_URL` apuntando a él |
+| `seo.cjs` | Metadatos y datos estructurados, contenido sin JavaScript, página con el servidor apagado, tarjeta del Hub en 3 idiomas, lector de QR bajo demanda | `HUB_PROD_URL` (web/ apuntando a un servidor, puede estar apagado) y `HUB_URL` (demo) |
 | `carga.mjs` | 50 sesiones simultáneas pidiendo datos, escaneos de recepción y datos de administración | servidor con base de prueba en `HUB_API` |
 
 Para servir la demo: copia `web/` a una carpeta de pruebas, cambia su `config.js` por `window.HUB_CONFIG = null;` y ejecuta `python -m http.server 8765` dentro de ella.
