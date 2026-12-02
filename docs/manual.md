@@ -36,7 +36,7 @@ Hay dos apps dentro del mismo sistema:
 
 Se entra con RUT o correo y contraseña, con un código de 6 dígitos que llega al correo (**Entrar con un código**), o con la cuenta de Google cuando administración lo habilite. Quien tiene credenciales del equipo pasa directo al panel; el botón de engranaje en la app de usuarios también lleva al panel, y **App de usuario** en el menú lateral vuelve.
 
-La pantalla de ingreso muestra además qué se puede hacer en el Hub. Si el servidor del Hub no responde, la página lo avisa con **El sistema no está disponible** y un botón **Reintentar**; el resto de la información sigue visible.
+La pantalla de ingreso muestra además qué se puede hacer en el Hub. Si el servidor del Hub no responde, la página lo avisa con **El sistema no está disponible**, con los botones **Reintentar** y **Probar la demostración**; el resto de la información sigue visible. La demostración usa datos de ejemplo guardados en el navegador y vale solo para esa pestaña: una barra arriba lo recuerda y **Volver al sistema** (o tocar **DEMO** en el encabezado) regresa al sistema real. La app de recepción no ofrece la demostración.
 
 **Mantener la sesión iniciada.** La casilla viene marcada: en el teléfono propio la sesión queda abierta hasta tocar **Cerrar sesión** o cambiar la contraseña. En equipos compartidos hay que desmarcarla; así la sesión termina al cerrar la pestaña. Cada dispositivo tiene su propia sesión, y desde el perfil se puede cerrar la sesión en los demás.
 
@@ -450,7 +450,7 @@ La app de usuarios está en español, inglés y portugués, incluidas las ayudas
 | El lector USB no escribe | Hacer clic en el campo de código; el lector funciona como un teclado |
 | Una reserva no aparece disponible | Revisar bloqueos de agenda, certificaciones en ese horario, saldo y el máximo de 3 reservas activas |
 | Se cayó internet en recepción | Seguir escaneando: los registros se guardan y se envían al volver la conexión |
-| La app dice «El sistema no está disponible» | El servidor del Hub está apagado o sin conexión: avisar al responsable técnico y tocar **Reintentar** |
+| La app dice «El sistema no está disponible» | El servidor del Hub está apagado o sin conexión: avisar al responsable técnico y tocar **Reintentar**. Para mostrar la app mientras tanto (por ejemplo, en un stand), **Probar la demostración** |
 | La app se siente lenta | Reglas › Conexión con el servidor › **Medir la conexión** indica si la demora está en la red o en el servidor |
 | Un menor quedó pendiente | El adulto debe aceptar desde su inicio. Desde el perfil del menor se puede pedir a otro adulto |
 | Tocó «Terminar» pero su reserva sigue en curso | No pasó por recepción dentro del plazo. Debe tocar «Terminar» otra vez y acercarse al mesón, o recepción la termina con «Buscar reserva actual» |
@@ -551,7 +551,7 @@ Toca el enlace «dejar de recibir avisos» al final de cualquier aviso, o desmar
 El Hub publicó o cambió sus Términos y condiciones y su Política de privacidad. Léelos, marca la casilla y toca «Guardar» para seguir.
 
 **La app dice «Conectando con el Hub…» o «Cargando tus datos…».**  
-La app está trayendo la información del servidor. Espera unos segundos. Si aparece «El sistema no está disponible», toca «Reintentar» o avisa en recepción.
+La app está trayendo la información del servidor. Espera unos segundos. Si aparece «El sistema no está disponible», toca «Reintentar» o avisa en recepción. Mientras tanto puedes tocar «Probar la demostración» para conocer la app con datos de ejemplo; lo que hagas ahí no llega al Hub.
 
 **¿Cómo entro a la oficina de pasantía?**  
 Si administración te asignó una pasantía, verás en Inicio «Entrar en oficina de pasantía». Marca tu entrada al Hub en recepción, toca el botón y escanea el QR de la oficina. Al irte, toca «Salir de la oficina de pasantía».

@@ -6,7 +6,7 @@ Keypoint Hub Providencia es el sistema web de registro de entradas y reservas de
 
 Esta bitácora reconstruye, a partir del historial de trabajo, del repositorio y de la bitácora de creación de Keybot, qué se pidió en cada etapa, qué se decidió, qué se entregó y qué problemas aparecieron. Las fechas exactas se conocen desde el 19 de noviembre de 2026 (historial de Git); las etapas anteriores se ubican por mes.
 
-**Estado al cierre de esta bitácora (versión 2.9.5, 30 de noviembre de 2026):**
+**Estado al cierre de esta bitácora (versión 2.9.6, 2 de diciembre de 2026):**
 
 | Indicador | Valor |
 |---|---|
@@ -15,7 +15,7 @@ Esta bitácora reconstruye, a partir del historial de trabajo, del repositorio y
 | Operaciones del servidor | 72, con permisos revisados en el servidor |
 | Idiomas | Español, inglés y portugués en la app de usuarios, incluidas ayudas, preguntas frecuentes y textos legales. Las pantallas del equipo están en español |
 | Puesta en marcha | App en GitHub Pages; servidor Node.js y PostgreSQL en el notebook Acer Nitro 5, publicado con Tailscale Funnel |
-| Pruebas automáticas | 18 programas de QA más las pruebas del núcleo |
+| Pruebas automáticas | 19 programas de QA más las pruebas del núcleo |
 | Documentos | Informe final, manual de uso con preguntas frecuentes, diez trípticos (cinco cargos, en blanco y negro y a color), preguntas frecuentes en tres idiomas, informe de QA, política de privacidad, términos y condiciones, auditoría de terceros, registro de versiones y esta bitácora |
 | Identidad | Keybot v3, mascota 3D de KeyPoint Systems, con poses por cargo y lámina de personaje |
 
@@ -75,6 +75,7 @@ Cada versión siguió el mismo ciclo:
 | Posicionamiento en buscadores | 28 nov. | 2.9.4 | Contenido para buscadores, mapa del sitio, carga inicial más liviana |
 | Poses por cargo y documentación final | 30 nov. | 2.9.4 | Informe final, manual con preguntas frecuentes, trípticos B/N y color, esta bitácora |
 | Base de datos más resistente | 30 nov. | 2.9.5 | Pool de conexiones con tiempos máximos, sin caídas al reiniciar PostgreSQL |
+| Demostración sin servidor | 2 dic. | 2.9.6 | «Probar la demostración» en el aviso de servidor no disponible |
 
 ## 5. Detalle por etapa
 
@@ -324,6 +325,16 @@ Informe final del proyecto, manual de uso con preguntas frecuentes, esta bitáco
 
 **Resultado.** Prueba nueva `base-de-datos.mjs`: 10 de 10 (reinicio y apagado de PostgreSQL con el servidor encendido). Recepción guarda el escaneo como sin conexión si la base no responde.
 
+### 5.25 Demostración cuando el servidor no responde (versión 2.9.6, 2 de diciembre)
+
+**Solicitud.** Con el servidor apagado, la página de GitHub mostraba «El sistema no está disponible» en vez de la demostración, y se preguntó si había que pagar Tailscale Funnel para verla.
+
+**Diagnóstico.** No hacía falta pagar: Funnel está en todos los planes de Tailscale. La página muestra la demostración o el sistema real según `config.web.js`, y desde la 2.9.4 no cambia sola a la demostración, para que nadie reserve con datos de ejemplo creyendo que es real.
+
+**Decisiones.** La demostración se ofrece con un botón y no de forma automática. Vale solo para esa pestaña y siempre lleva una barra que lo recuerda, con la opción de volver. No se ofrece en la app de recepción. Al probarlo apareció un riesgo: la fila de escaneos sin conexión de recepción era la misma para la demostración y para el sistema real, así que se separó.
+
+**Resultado.** Prueba nueva `demo-sin-servidor.cjs`: 18 de 18. Accesibilidad (104 revisiones) y buscadores (12) sin cambios.
+
 ## 6. Keybot, la mascota de KeyPoint Systems
 
 Keybot es el robot mascota de KeyPoint Systems y la cara visible de Keypoint Hub Providencia. Se creó para explicar la app de forma cercana en videos, stands, presentaciones y material impreso, sin depender de texto largo. Empezó como «K-Point Assistant» y hoy se llama Keybot.
@@ -416,6 +427,7 @@ La base de datos pasó por varias versiones sin perder datos: al iniciar, el ser
 - **Versiones 2.6.0 a 2.9.0:** detalle por versión en `docs/informe-qa.pdf`.
 - **Versiones 2.9.1 a 2.9.4:** sincronización (41 verificaciones), carga inicial con el servidor (15), carga con red lenta simulada (13) y buscadores (12), más la repetición de las anteriores. Todas correctas.
 - **Versión 2.9.5:** reinicio y apagado de PostgreSQL con el servidor encendido (10 verificaciones) y carga de 50 a 300 sesiones simultáneas, sin errores.
+- **Versión 2.9.6:** demostración desde el aviso de servidor no disponible (18 verificaciones).
 - **Pendiente de verificación en terreno:** la instalación de cada versión en el Acer la hace Roderick; las pruebas con personas usuarias del Hub siguen pendientes. El render con un clic de Keybot no se ha probado en el notebook donde se renderizará (Windows, Radeon RX 560X) y Keybot aún no se ha visto en una impresión real.
 
 ## 9. Pendientes y recomendaciones
@@ -455,3 +467,4 @@ La base de datos pasó por varias versiones sin perder datos: al iniciar, el ser
 | Carga rápida | 2.9.3 |
 | Posicionamiento en buscadores y documentación final | 2.9.4 |
 | Base de datos más resistente | 2.9.5 |
+| Demostración cuando el servidor no responde | 2.9.6 |

@@ -26,6 +26,7 @@ Scripts usados para el informe de QA (`docs/informe-qa.pdf`). Requieren Node 20+
 | `seo.cjs` | Metadatos y datos estructurados, contenido sin JavaScript, página con el servidor apagado, tarjeta del Hub en 3 idiomas, lector de QR bajo demanda | `HUB_PROD_URL` (web/ apuntando a un servidor, puede estar apagado) y `HUB_URL` (demo) |
 | `carga.mjs` | 50 sesiones simultáneas pidiendo datos, escaneos de recepción y datos de administración | servidor con base de prueba en `HUB_API` |
 | `carga-escalas.mjs` | 50, 100, 150 y 300 sesiones que leen y guardan a la vez, con escaneos en paralelo: latencia, errores y conexiones abiertas en PostgreSQL | servidor con base de prueba en `HUB_API`, base `PG_DB` (por defecto `hubqa`) |
+| `demo-sin-servidor.cjs` | Botón «Probar la demostración» cuando el servidor no responde: barra y distintivo DEMO, volver al sistema, recepción sin botón, fila de escaneos separada, idiomas y accesibilidad | `web/` servido con `config.js` apuntando a un servidor apagado, en `HUB_URL` |
 | `base-de-datos.mjs` | Reinicia y apaga PostgreSQL con el servidor encendido: el servidor sigue vivo, responde 503 con mensaje claro, la memoria no se adelanta a la base y vuelve a guardar al volver la base. **Reinicia PostgreSQL** | servidor con base de prueba; comandos en `PG_RESTART`, `PG_STOP`, `PG_START`, `PG_QUERY` |
 
 Para servir la demo: copia `web/` a una carpeta de pruebas, cambia su `config.js` por `window.HUB_CONFIG = null;` y ejecuta `python -m http.server 8765` dentro de ella.

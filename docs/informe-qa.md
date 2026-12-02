@@ -328,3 +328,13 @@ En una segunda corrida se vio un máximo de 2 conexiones con 150 sesiones (el po
 
 **No verificado:** el reinicio de PostgreSQL en Windows (las pruebas usan Linux), la pantalla de recepción guardando un escaneo sin conexión cuando la base no responde (se revisó el código, no en el navegador) y la carga a través de Tailscale.
 
+## 16. Versión 2.9.6: demostración cuando el servidor no responde
+
+**Prueba** (`demo-sin-servidor.cjs`, 18 verificaciones, todas correctas, con `config.js` apuntando a un servidor apagado): aviso «El sistema no está disponible» con «Probar la demostración» y el contenido para buscadores; barra DEMO en el ingreso, dentro de la app y al cambiar de pantalla; el distintivo DEMO del encabezado abre «Volver al sistema» y «Seguir en la demostración» cierra la ventana; una pestaña nueva abre el sistema real; «Volver al sistema» regresa al aviso; la app de recepción no ofrece la demostración; una fila real de escaneos sin conexión no se envía a la demostración; botón traducido al inglés y portugués; accesibilidad sin infracciones; sin errores de JavaScript.
+
+**Defecto encontrado y corregido:** la fila de escaneos sin conexión de recepción (`hub-queue`) era común a la demostración y al sistema real; en un mismo navegador, abrir la demostración podía enviar escaneos reales pendientes a los datos de ejemplo y borrarlos. Ahora la demostración usa `hub-queue-demo`.
+
+**Regresión:** núcleo (`npm test`), accesibilidad (104 revisiones) y buscadores (12): todo correcto.
+
+**No verificado:** Safari y Firefox; el botón en la página publicada en GitHub Pages con el servidor real apagado (se probó con una copia local).
+

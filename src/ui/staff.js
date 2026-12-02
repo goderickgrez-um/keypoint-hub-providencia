@@ -103,7 +103,9 @@ actions['st-cancel'] = id => { const r = db().get('reservations', +id); modal({ 
 actions['st-cancel-ok'] = id => { closeQuiet(); run('res.cancel', { id: +id }, 'Reserva cancelada'); };
 
 // ============================================================ Recepción: lector de QR, entrada y salida
-const queue = v => { try { if (v === undefined) return JSON.parse(localStorage.getItem('hub-queue') || '[]'); localStorage.setItem('hub-queue', JSON.stringify(v)); } catch { return v === undefined ? (S.q || []) : (S.q = v); } };
+// La demostración tiene su propia fila: los escaneos reales guardados sin conexión nunca se envían a los datos de ejemplo.
+const QK = () => App.mode === 'demo' ? 'hub-queue-demo' : 'hub-queue';
+const queue = v => { try { if (v === undefined) return JSON.parse(localStorage.getItem(QK()) || '[]'); localStorage.setItem(QK(), JSON.stringify(v)); } catch { return v === undefined ? (S.q || []) : (S.q = v); } };
 const sc = () => (S.scan ||= { auto: true, offline: false, result: null });
 async function doScan(code, dry) {
   code = String(code || '').trim(); if (!code) return;

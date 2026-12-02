@@ -105,6 +105,13 @@ const L = [
   ['Ver datos en tabla', 'View data as a table', 'Ver dados em tabela'], ['Día', 'Day', 'Dia'], ['Valor', 'Value', 'Valor'], ['Sin datos en este periodo.', 'No data for this period.', 'Sem dados neste período.'], ['Aún no hay registros.', 'No records yet.', 'Ainda não há registros.'],
   ['Menos', 'Less', 'Menos'], ['Más', 'More', 'Mais'], ['Máximo', 'Peak', 'Máximo'], ['personas en promedio', 'people on average', 'pessoas em média'],
   ['No se pudo guardar porque la base de datos no responde. Intenta de nuevo en unos segundos.', 'Could not save because the database is not responding. Please try again in a few seconds.', 'Não foi possível salvar porque o banco de dados não responde. Tente novamente em alguns segundos.'],
+  ['Probar la demostración', 'Try the demo', 'Experimentar a demonstração'],
+  ['La demostración usa datos de ejemplo guardados en este navegador. No sirve para reservar en el Hub.', 'The demo uses sample data stored in this browser. It cannot be used to book at the Hub.', 'A demonstração usa dados de exemplo salvos neste navegador. Não serve para reservar no Hub.'],
+  ['Estás en la demostración: los datos son de ejemplo y no llegan al Hub.', 'You are in the demo: the data are samples and do not reach the Hub.', 'Você está na demonstração: os dados são de exemplo e não chegam ao Hub.'],
+  ['Volver al sistema', 'Back to the system', 'Voltar ao sistema'],
+  ['Salir de la demostración', 'Leave the demo', 'Sair da demonstração'],
+  ['Estás en la demostración', 'You are in the demo', 'Você está na demonstração'],
+  ['Seguir en la demostración', 'Stay in the demo', 'Continuar na demonstração'],
   ['Sin conexión con el servidor.', 'No connection to the server.', 'Sem conexão com o servidor.'], ['Algo salió mal. Intenta de nuevo.', 'Something went wrong. Please try again.', 'Algo deu errado. Tente novamente.'],
   // Catálogos del formulario
   ['Trabajo', 'I work here', 'Trabalho'], ['Estudio', 'I study here', 'Estudo'], ['Vivo', 'I live here', 'Moro'], ['Tengo mi emprendimiento patentado en la comuna', 'I have a licensed business in the commune', 'Tenho meu negócio licenciado na comuna'],

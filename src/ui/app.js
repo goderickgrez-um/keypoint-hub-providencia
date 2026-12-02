@@ -1,5 +1,5 @@
 // Punto de entrada: elige el modo de datos, dibuja la pantalla y reparte los eventos.
-import { App, S, UI, db, me, myRoles, screens, actions, go, toast, closeModal, esc, icon, val } from './kit.js';
+import { App, S, UI, db, me, myRoles, screens, actions, go, toast, closeModal, esc, icon, val, modal } from './kit.js';
 import { t, setLang, getLang } from './i18n.js';
 import { applyTheme } from './theme.js';
 import * as FORM from '../core/form.js';
@@ -72,10 +72,10 @@ function render() {
   try { body = staffScreen && !can(scr.roles) ? `<h1>Sin acceso</h1><p class="mu">Tu credencial no incluye esta sección.</p>` : u && u.status === 'pendiente_adulto' && !staffScreen ? pendingScreen(u) : scr.render(); }
   catch (e) { console.error(e); body = `<div class="card bad">${t('No se pudo mostrar esta pantalla.')} <button class="btn s plain" data-a="go" data-v="${staffScreen ? 'a-panel' : 'u-inicio'}">${t('Volver al inicio')}</button></div>`; }
   if (u && u.status !== 'pendiente_adulto' && !body.startsWith('<h1>Sin acceso')) body = firstVisit(k) + body;
-  const unread = u ? db().where('notifications', n => n.user_id === u.id && !n.read_at).length : 0, demo = App.mode === 'demo' ? '<span class="demo">DEMO</span>' : '';
+  const unread = u ? db().where('notifications', n => n.user_id === u.id && !n.read_at).length : 0, demo = App.mode === 'demo' ? (App.forcedDemo ? `<button class="demo" data-a="demo-exit-ask" aria-label="${t('Salir de la demostración')}">DEMO</button>` : '<span class="demo">DEMO</span>') : '';
   const brand = `<div class="brand"><img class="logo" src="${logoSrc()}" alt=""><div><b>${esc(db().cfg('system_name'))}</b><span>${staffScreen ? 'keypoint system' : esc(db().cfg('tagline'))}</span></div>${demo}</div>`;
   let html;
-  const skip = `<button class="skip" data-a="skip">${t('Saltar al contenido')}</button>`;
+  const skip = `<button class="skip" data-a="skip">${t('Saltar al contenido')}</button>` + (App.forcedDemo ? `<div class="demobar" role="note"><span class="demo">DEMO</span><span>${t('Estás en la demostración: los datos son de ejemplo y no llegan al Hub.')}</span><button class="btn s" data-a="demo-exit">${t('Volver al sistema')}</button></div>` : '');
   if (!App.uid || (scr.open && k !== 'u-ayuda')) html = `${skip}<main class="wrap" id="contenido" tabindex="-1"><div class="helpfloat">${helpButton(k)}</div>${body}${footer()}</main>`;
   else if (staffScreen) html = `${skip}<header class="top"><button class="icb only-m" data-a="menu" aria-label="Menú">${icon('menu')}</button>${brand}${can(['recepcion']) ? `<button class="icb" data-a="go" data-v="a-scan" aria-label="Escanear QR">${icon('qr')}</button>` : ''}${helpButton(k)}<button class="icb" data-a="go" data-v="a-perfil" aria-label="Mi perfil">${avatarMini()}</button></header>
       <div class="staff"><nav class="side" aria-label="Menú del equipo">${nav(k)}</nav><main class="wrap" id="contenido" tabindex="-1">${body}${footer(true)}</main></div>${S.drawer ? `<div class="scrim" data-a="menu"><nav class="side">${nav(k)}</nav></div>` : ''}`;
@@ -114,6 +114,9 @@ actions['to-staff'] = () => { S.staff = true; go('a-panel'); };
 actions['to-user'] = () => { S.staff = false; S.drawer = false; go('u-inicio'); };
 actions['modal-close'] = () => closeModal();
 actions.reload = () => location.reload();
+actions['demo-try'] = () => { try { sessionStorage.setItem('hub-demo', '1'); } catch { /* bloqueado */ } location.reload(); };
+actions['demo-exit-ask'] = () => modal({ html: `<h2 id="dlg-t">${t('Estás en la demostración')}</h2><p>${t('Estás en la demostración: los datos son de ejemplo y no llegan al Hub.')}</p><div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn plain" data-a="modal-close">${t('Seguir en la demostración')}</button><button class="btn" data-a="demo-exit">${t('Volver al sistema')}</button></div>` });
+actions['demo-exit'] = () => { try { sessionStorage.removeItem('hub-demo'); } catch { /* bloqueado */ } location.hash = ''; location.reload(); };
 actions['modal-bg'] = (v, el, e) => { if (e.target === el) closeModal(); };
 
 const root = document.getElementById('app');
@@ -149,7 +152,10 @@ window.addEventListener('online', () => { App.data.tick(); flushQueue(); });
   if (!location.hash && document.body.dataset.start) location.hash = document.body.dataset.start; // recepcion.html abre en Recepción
   const api = typeof window.HUB_CONFIG === 'string' ? window.HUB_CONFIG : window.HUB_CONFIG?.api;
   if (typeof window.HUB_CONFIG === 'string') window.HUB_CONFIG = { api };
-  App.mode = api != null && location.protocol !== 'file:' ? 'remote' : 'demo';
+  // «Probar la demostración» desde el aviso de servidor no disponible: solo en esta pestaña, con datos de ejemplo del navegador.
+  let forced = false; try { forced = api != null && sessionStorage.getItem('hub-demo') === '1'; } catch { /* bloqueado */ }
+  App.forcedDemo = forced;
+  App.mode = api != null && !forced && location.protocol !== 'file:' ? 'remote' : 'demo';
   App.data = App.mode === 'remote' ? remote : local;
   // Mientras llegan los datos del servidor se ve el logo y qué se está haciendo, nunca una pantalla en blanco.
   const landing = document.getElementById('app').innerHTML; // contenido de index.html (para buscadores y por si el servidor no responde)
@@ -158,7 +164,7 @@ window.addEventListener('online', () => { App.data.tick(); flushQueue(); });
     document.getElementById('app').innerHTML = `<main class="wrap"><div class="login stack c boot" style="align-items:center" role="status"><img class="logo" src="${logoSrc()}" alt=""><p class="mu"><span class="spin" aria-hidden="true"></span> ${t(tk ? 'Cargando tus datos…' : 'Conectando con el Hub…')}</p></div></main>`; }
   try { await App.data.init(render); }
   catch (e) { console.error(e);
-    if (App.mode === 'remote') { const el = document.getElementById('app'), err = `<div class="card stack c" role="alert" style="align-items:center"><h2 style="margin:0">${t('El sistema no está disponible')}</h2><p class="mu">${t('No pudimos conectar con el servidor del Hub. Revisa tu conexión a internet o intenta de nuevo en unos minutos.')}</p><button class="btn" data-a="reload">${t('Reintentar')}</button><p class="sm mu">${esc(api)}</p></div>`;
+    if (App.mode === 'remote') { const el = document.getElementById('app'), err = `<div class="card stack c" role="alert" style="align-items:center"><h2 style="margin:0">${t('El sistema no está disponible')}</h2><p class="mu">${t('No pudimos conectar con el servidor del Hub. Revisa tu conexión a internet o intenta de nuevo en unos minutos.')}</p><div class="row" style="justify-content:center;flex-wrap:wrap"><button class="btn" data-a="reload">${t('Reintentar')}</button>${document.body.dataset.start ? '' : `<button class="btn plain" data-a="demo-try">${t('Probar la demostración')}</button>`}</div>${document.body.dataset.start ? '' : `<p class="sm mu">${t('La demostración usa datos de ejemplo guardados en este navegador. No sirve para reservar en el Hub.')}</p>`}<p class="sm mu">${esc(api)}</p></div>`;
       // Sin servidor se sigue viendo qué es el Hub (lo que también leen los buscadores), con el aviso arriba.
       if (landing.includes('<h1')) { el.innerHTML = landing.replace(/<p><a class="btn block"[\s\S]*?<\/p><p class="c">[\s\S]*?<\/p>/, ''); el.querySelector('.login').insertAdjacentHTML('afterbegin', err); }
       else el.innerHTML = `<main class="wrap"><div class="login stack c" style="align-items:center"><img class="logo" src="${logoSrc()}" alt="">${err}</div></main>`; return; } }

@@ -18,6 +18,16 @@ Se sigue el versionado semántico (`MAYOR.MENOR.PARCHE`):
 | «v1.3» | 2.4.0 |
 | «v1.4» | 2.5.0 |
 
+## [2.9.6] · 2 de diciembre de 2026
+### Demostración cuando el servidor no responde
+- El aviso **«El sistema no está disponible»** ahora ofrece **Probar la demostración**, junto a «Reintentar». Abre la demostración con datos de ejemplo guardados en el navegador, solo en esa pestaña: al cerrarla o abrir otra, la página vuelve al sistema real.
+- Mientras se usa la demostración, una barra arriba avisa que los datos son de ejemplo y no llegan al Hub, con **Volver al sistema**. El distintivo **DEMO** del encabezado también abre esa opción.
+- La app de recepción (`recepcion.html`) no ofrece la demostración, para que nadie registre entradas de ejemplo creyendo que son reales.
+- La demostración tiene su propia fila de escaneos sin conexión: los escaneos reales guardados en un equipo de recepción nunca se envían a los datos de ejemplo.
+- Textos en español, inglés y portugués.
+### Pruebas
+- `tools/qa/demo-sin-servidor.cjs` (18 verificaciones): aviso y botón, barra y distintivo DEMO, ventana para salir, pestaña nueva en el sistema real, recepción sin botón, fila de recepción separada, idiomas, accesibilidad y sin errores.
+
 ## [2.9.5] · 30 de noviembre de 2026
 ### Base de datos más resistente
 - **El servidor ya no se detiene si PostgreSQL se reinicia o se corta la conexión.** Antes, una conexión en reposo que se cortaba detenía Node y había que volver a abrir `iniciar-hub.bat`. Ahora se anota en la ventana (`[base] Se perdió una conexión…`), la conexión rota se descarta y el siguiente guardado abre otra.
